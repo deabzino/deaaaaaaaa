@@ -107,6 +107,7 @@ const deadMembersByGuild = new Map<string, Set<string>>();
 const pendingDeadPlayerUnmutes = new Set<string>();
 const startedAt = Date.now();
 let discordClient: Client | null = null;
+let stopBot: (() => Promise<void>) | null = null;
 let cachedAvatarUrl: string | null = null;
 
 async function saveGuildState(guildId: string): Promise<boolean> {
@@ -1609,12 +1610,17 @@ export function startDiscordBot(): Client | null {
       connection.destroy();
     }
     activeConnections.clear();
-    client.destroy();
+    await client.destroy();
   };
-  process.once("SIGINT", shutdown);
-  process.once("SIGTERM", shutdown);
+  stopBot = shutdown;
 
   return client;
+}
+
+export async function stopDiscordBot(): Promise<void> {
+  const stop = stopBot;
+  stopBot = null;
+  if (stop) await stop();
 }
 
 export function getDiscordBotHealth(): {

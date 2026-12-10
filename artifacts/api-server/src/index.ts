@@ -1,7 +1,7 @@
 import app from "./app";
-import { loadPersistedGuildState, startDiscordBot } from "./discord/bot";
-import { initDatabase } from "./lib/prisma";
-import { syncFromDatabase, syncToDatabase } from "./discord/nwordCounter";
+import { loadPersistedGuildState, startDiscordBot, stopDiscordBot } from "./discord/bot";
+import { initDatabase, prisma } from "./lib/prisma";
+import { pruneProcessedMessages, syncFromDatabase, syncToDatabase } from "./discord/nwordCounter";
 import { logger } from "./lib/logger";
 
 const rawPort = process.env["PORT"];
@@ -40,13 +40,34 @@ function onListening(err?: Error): void {
       await syncFromDatabase();
       await syncToDatabase();
       await loadPersistedGuildState();
-    } catch {
-      logger.warn("Database startup tasks failed; starting Discord with available state");
+    } catch (error) {
+      logger.warn({ err: error }, "Database startup tasks failed; starting Discord with available state");
     }
     logger.info({ port }, "Server listening");
     startDiscordBot();
+    void pruneProcessedMessages();
+    setInterval(() => void pruneProcessedMessages(), 24 * 60 * 60 * 1000).unref();
   })().catch((error: unknown) => {
     logger.error({ err: error }, "Server startup failed");
     process.exit(1);
   });
 }
+
+let shuttingDown = false;
+async function shutdown(signal: NodeJS.Signals): Promise<void> {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  logger.info({ signal }, "Shutting down");
+  // Render gives about 30s before force-killing; don't hang forever if something stalls.
+  setTimeout(() => process.exit(1), 10_000).unref();
+  try {
+    await stopDiscordBot();
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+    await prisma.$disconnect();
+  } catch (error) {
+    logger.error({ err: error }, "Error during shutdown");
+  }
+  process.exit(0);
+}
+process.once("SIGINT", (signal) => void shutdown(signal));
+process.once("SIGTERM", (signal) => void shutdown(signal));

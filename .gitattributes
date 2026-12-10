@@ -1,0 +1,13 @@
+# Store text files with LF so Windows CRLF line endings don't show up as changes
+* text=auto eol=lf
+
+# Binary files
+*.png binary
+*.jpg binary
+*.ico binary
+*.gif binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.dll binary
+*.exe binary

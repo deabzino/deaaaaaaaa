@@ -167,6 +167,24 @@ export async function syncToDatabase(): Promise<void> {
   }
 }
 
+// Rows only exist to stop a message being counted twice (e.g. gateway replays),
+// which only happens shortly after it was sent, so old rows can be removed.
+const PROCESSED_MESSAGE_RETENTION_MS = 7 * 24 * 60 * 60 * 1000;
+
+export async function pruneProcessedMessages(): Promise<void> {
+  try {
+    const cutoff = new Date(Date.now() - PROCESSED_MESSAGE_RETENTION_MS);
+    const { count } = await prisma.processedMessage.deleteMany({
+      where: { createdAt: { lt: cutoff } },
+    });
+    if (count > 0) {
+      logger.info({ count }, "Removed old processed message records");
+    }
+  } catch (error) {
+    logger.warn({ err: error }, "Could not remove old processed message records");
+  }
+}
+
 const processedMessageIds = new Set<string>();
 const MAX_PROCESSED_CACHE = 5000;
 

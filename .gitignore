@@ -44,3 +44,4 @@ artifacts/api-server/prisma/*.db
 artifacts/api-server/src/generated/prisma
 .env
 *.env
+debug.log
