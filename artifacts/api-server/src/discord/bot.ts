@@ -27,6 +27,7 @@ import {
   toggleLogCategory,
   type LogCategory,
 } from "./serverLogger";
+import { asksForLobbyCode, isCodeQuietChannel } from "./codeQuestion";
 import {
   entersState,
   joinVoiceChannel,
@@ -712,10 +713,6 @@ function detectAutomaticCode(content: string): string | null {
   return null;
 }
 
-function containsCodeReference(content: string): boolean {
-  return /\bcode\b/i.test(content);
-}
-
 function createVoiceStatusEmbed(
   channel: VoiceBasedChannel,
   botAvatarUrl?: string | null,
@@ -1225,11 +1222,12 @@ async function handlePrefixCommand(message: Message): Promise<void> {
   }
 
   if (!command) {
-    if (message.guild) {
+    const channelName = "name" in message.channel ? (message.channel.name ?? "") : "";
+    if (message.guild && !isCodeQuietChannel(message.channelId, channelName)) {
       const automaticCode = detectAutomaticCode(message.content);
       if (automaticCode) {
         await message.reply(await saveCode(message.guild.id, automaticCode));
-      } else if (containsCodeReference(message.content)) {
+      } else if (asksForLobbyCode(message.content)) {
         await message.reply(showSavedCode(message.guild.id));
       }
 
