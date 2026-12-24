@@ -1,4 +1,5 @@
 [
+  {"date":"2026-12-24T22:20:10.000Z","title":"More updates for your server","changes":[{"type":"Improved","text":"Discord commands are clearer and easier to use."},{"type":"Improved","text":"dea's Discord features are easier to use."}]},
   {"date":"2026-12-10T22:16:34.000Z","title":"A more reliable dea","changes":[{"type":"Improved","text":"dea's service is more reliable for your server."}]},
   {"date":"2026-12-10T22:15:15.000Z","title":"More updates for your server","changes":[{"type":"Improved","text":"Discord commands are clearer and easier to use."},{"type":"Improved","text":"dea's Discord features are easier to use."},{"type":"Improved","text":"dea's service is more reliable for your server."}]},
   {"date":"2026-11-26T18:39:19.000Z","title":"Clearer server activity","changes":[{"type":"Improved","text":"Server activity logs are clearer and easier to follow."}]},
